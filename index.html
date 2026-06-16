@@ -1,0 +1,1220 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>NGITUNGLATOR 2 — Alat Hitung Kehidupan</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+        body {
+            font-family:'Inter',system-ui,sans-serif;
+            background:radial-gradient(ellipse at 20% 30%, #eef5ff, #d4e4fc);
+            color:#0a2a3b;
+            transition:background .3s, color .2s;
+            min-height:100vh;
+            position:relative;
+            overflow-x:hidden;
+        }
+        body::before { content:''; position:fixed; top:-20%; left:-10%; width:70%; height:70%; background:radial-gradient(circle,rgba(66,153,225,.2),transparent 70%); border-radius:50%; pointer-events:none; z-index:0; }
+        body::after { content:''; position:fixed; bottom:-10%; right:-5%; width:60%; height:60%; background:radial-gradient(circle,rgba(56,178,172,.18),transparent 70%); border-radius:50%; pointer-events:none; z-index:0; }
+        body.dark { background:radial-gradient(ellipse at 30% 20%, #0a1f2c, #030d17); color:#ecf9ff; }
+        body.dark::before { background:radial-gradient(circle,rgba(30,100,200,.25),transparent 70%); }
+        body.dark::after { background:radial-gradient(circle,rgba(0,200,180,.2),transparent 70%); }
+        body.dark .glass-card, body.dark .menu-card, body.dark .tool-panel, body.dark .calc-display,
+        body.dark .history-item, body.dark .fav-item, body.dark .bottom-nav, body.dark input,
+        body.dark select, body.dark .btn-secondary, body.dark .login-card {
+            background:rgba(12,28,45,.75)!important;
+            backdrop-filter:blur(18px);
+            border-color:rgba(72,150,200,.4)!important;
+            color:#eef4ff!important;
+        }
+        body.dark input::placeholder { color:#9bb5d0; }
+        body.dark .btn-primary { background:linear-gradient(105deg,#3b82f6,#1e40af); box-shadow:0 10px 20px -8px #1e3a8a; }
+        body.dark .calc-btn { background:rgba(30,50,80,.7); border-color:rgba(90,150,200,.4); color:#d1e7ff; }
+        .container { max-width:720px; margin:0 auto; padding:28px 20px 100px; position:relative; z-index:2; }
+        .glass-card, .menu-card, .tool-panel, .calc-display, .history-item, .fav-item, .bottom-nav, .login-card {
+            background:rgba(255,255,255,.68);
+            backdrop-filter:blur(16px);
+            border-radius:2.5rem;
+            border:1px solid rgba(255,255,255,.7);
+            box-shadow:0 15px 35px -12px rgba(0,0,0,.1);
+            transition:all .3s cubic-bezier(.2,.9,.4,1.1);
+        }
+        .menu-card {
+            padding:1.6rem .8rem;
+            text-align:center;
+            cursor:pointer;
+            transition:transform .25s,box-shadow .3s,background .2s;
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+            gap:14px;
+            border-radius:2rem;
+        }
+        .menu-card i { font-size:2.2rem; background:linear-gradient(135deg,#1f6e8c,#2b6ed7); background-clip:text; -webkit-background-clip:text; color:transparent; }
+        body.dark .menu-card i { background:linear-gradient(135deg,#7ab3c8,#6ea4ff); background-clip:text; -webkit-background-clip:text; }
+        .menu-card span { font-weight:700; font-size:1rem; letter-spacing:-.2px; }
+        .menu-card:hover { transform:translateY(-8px) scale(1.02); box-shadow:0 28px 40px -16px rgba(0,0,0,.25); background:rgba(255,255,255,.85); border-color:rgba(43,110,215,.5); }
+        .grid-2 { display:grid; grid-template-columns:repeat(auto-fill,minmax(155px,1fr)); gap:1.3rem; }
+        .btn-primary {
+            background:linear-gradient(105deg,#2b6ed7,#1a56b0);
+            border:none;
+            padding:14px 24px;
+            border-radius:3rem;
+            font-weight:700;
+            color:#fff;
+            font-size:1rem;
+            cursor:pointer;
+            transition:all .2s;
+            box-shadow:0 10px 18px -8px #1e3a8a;
+            letter-spacing:-.2px;
+        }
+        .btn-primary:active { transform:scale(.96); }
+        .btn-primary:hover { filter:brightness(1.05); transform:translateY(-2px); box-shadow:0 18px 28px -12px #1e3a8a; }
+        .btn-secondary {
+            background:rgba(245,248,255,.8);
+            border:1px solid rgba(255,255,255,.8);
+            backdrop-filter:blur(8px);
+            padding:12px 24px;
+            border-radius:3rem;
+            font-weight:600;
+            cursor:pointer;
+            transition:.2s;
+        }
+        .btn-secondary:hover { background:rgba(255,255,255,.95); transform:translateY(-2px); }
+        .bottom-nav {
+            position:fixed;
+            bottom:20px;
+            left:50%;
+            transform:translateX(-50%);
+            width:calc(100% - 40px);
+            max-width:600px;
+            display:flex;
+            justify-content:space-around;
+            padding:8px 8px;
+            border-radius:3rem;
+            background:rgba(255,255,255,.75);
+            backdrop-filter:blur(20px);
+            border:1px solid rgba(255,255,255,.5);
+            z-index:30;
+            box-shadow:0 10px 30px -10px rgba(0,0,0,.2);
+            gap:2px;
+        }
+        .nav-item {
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+            gap:2px;
+            font-size:.6rem;
+            font-weight:600;
+            color:#2c6e8f;
+            cursor:pointer;
+            padding:6px 8px;
+            border-radius:2rem;
+            transition:.2s;
+            flex:1;
+            text-align:center;
+        }
+        body.dark .nav-item { color:#bbd4f0; }
+        .nav-item i { font-size:1.1rem; }
+        .nav-item.active { background:rgba(43,110,215,.25); color:#1f6e9c; backdrop-filter:blur(12px); box-shadow:inset 0 0 0 1px rgba(255,255,255,.3); }
+        body.dark .nav-item.active { background:rgba(60,130,210,.4); color:#8acbff; }
+        .calc-buttons { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-top:24px; }
+        .calc-btn {
+            background:rgba(255,255,255,.65);
+            border:1px solid rgba(255,255,255,.6);
+            border-radius:1.8rem;
+            padding:18px 0;
+            font-size:1.3rem;
+            font-weight:700;
+            transition:all .1s;
+            cursor:pointer;
+            backdrop-filter:blur(8px);
+            font-family:'Outfit',monospace;
+            box-shadow:0 2px 6px rgba(0,0,0,.05);
+        }
+        .calc-btn:active { transform:scale(.94); background:rgba(255,255,255,.9); }
+        .calc-display {
+            font-size:2.2rem;
+            padding:1.4rem 1.2rem;
+            text-align:right;
+            font-weight:700;
+            letter-spacing:1px;
+            word-break:break-word;
+            font-family:'Outfit',monospace;
+            border-radius:2rem;
+            background:rgba(255,255,255,.5);
+            min-height:80px;
+        }
+        .btn-operator { background:linear-gradient(145deg,rgba(43,110,215,.3),rgba(31,110,140,.2)); color:#1f6390; font-weight:800; }
+        input, select {
+            width:100%;
+            padding:15px 20px;
+            border-radius:2rem;
+            border:1px solid rgba(255,255,255,.7);
+            background:rgba(255,255,255,.55);
+            backdrop-filter:blur(8px);
+            font-size:.95rem;
+            margin-bottom:18px;
+            transition:.2s;
+            font-weight:500;
+        }
+        input:focus, select:focus { outline:none; border-color:#2b6ed7; box-shadow:0 0 0 4px rgba(43,110,215,.2); background:rgba(255,255,255,.8); }
+        .history-item, .fav-item { padding:1.2rem 1.4rem; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; border-radius:1.8rem; transition:transform .15s; }
+        .history-item:hover, .fav-item:hover { transform:translateX(4px); background:rgba(255,255,255,.8); }
+        .empty-state { text-align:center; padding:3rem 1rem; background:rgba(255,255,255,.5); backdrop-filter:blur(12px); border-radius:2rem; font-weight:500; }
+        .page-content { animation:fadeSlideUp .4s cubic-bezier(.2,.9,.4,1.1); }
+        @keyframes fadeSlideUp { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+        .tool-panel { padding:1.8rem; margin-bottom:1.5rem; border-radius:2rem; }
+        .tool-panel h3 { font-size:1.5rem; margin-bottom:1.2rem; display:flex; align-items:center; gap:12px; font-weight:700; background:linear-gradient(115deg,#1f5e7c,#2a6ed0); background-clip:text; -webkit-background-clip:text; color:transparent; }
+        #splash {
+            position:fixed; top:0; left:0; width:100%; height:100%;
+            background:radial-gradient(circle at 30% 20%, #3f8cff, #0d47a1);
+            display:flex; align-items:center; justify-content:center; z-index:1000;
+            flex-direction:column; transition:opacity .5s;
+        }
+        .splash-content { text-align:center; animation:fadeScale .6s ease-out; }
+        @keyframes fadeScale { from{opacity:0;transform:scale(.9)} to{opacity:1;transform:scale(1)} }
+        .splash-icon { font-size:5rem; filter:drop-shadow(0 8px 20px rgba(0,0,0,.3)); }
+        .login-card {
+            max-width:420px;
+            margin:auto;
+            text-align:center;
+            padding:2.5rem 2rem;
+            border-radius:2.5rem;
+            animation:fadeScale .5s;
+            background:rgba(255,255,255,.15)!important;
+            backdrop-filter:blur(25px);
+            border:1px solid rgba(255,255,255,.4);
+            box-shadow:0 30px 60px -20px rgba(0,0,0,.5);
+        }
+        .login-card input { background:rgba(255,255,255,.2); border-color:rgba(255,255,255,.3); color:#fff; }
+        .login-card input::placeholder { color:rgba(255,255,255,.6); }
+        .login-card input:focus { background:rgba(255,255,255,.35); border-color:#fff; }
+        .login-card .toggle-link { color:#8acbff; cursor:pointer; font-weight:600; text-decoration:underline; }
+        .login-card .toggle-link:hover { color:#b3d9ff; }
+        .login-error { color:#ff6b6b; font-size:.9rem; margin-top:6px; min-height:1.5rem; }
+        .login-success { color:#69db7c; font-size:.9rem; }
+        .login-icon { font-size:5rem; background:linear-gradient(135deg,#fff,#8acbff); background-clip:text; -webkit-background-clip:text; color:transparent; filter:drop-shadow(0 8px 20px rgba(0,0,0,.2)); }
+        .login-bg-decor {
+            position:absolute;
+            width:300px;
+            height:300px;
+            border-radius:50%;
+            background:radial-gradient(circle,rgba(138,203,255,.3),transparent 70%);
+            top:-100px;
+            right:-100px;
+            pointer-events:none;
+        }
+        .login-bg-decor2 {
+            position:absolute;
+            width:200px;
+            height:200px;
+            border-radius:50%;
+            background:radial-gradient(circle,rgba(255,255,255,.15),transparent 70%);
+            bottom:-60px;
+            left:-60px;
+            pointer-events:none;
+        }
+        .clarify-card { max-width:400px; margin:auto; text-align:center; padding:2rem; }
+        .back-btn { background:rgba(255,255,255,.4); border-radius:2rem; padding:10px 18px; margin-bottom:20px; display:inline-flex; align-items:center; gap:10px; font-weight:600; cursor:pointer; transition:.2s; }
+        .back-btn:hover { background:rgba(255,255,255,.8); transform:translateX(-4px); }
+        .result-highlight { background:linear-gradient(120deg,#2b6ed720,#ffffff30); padding:12px; border-radius:1.5rem; font-weight:700; }
+        .text-accent { color:#2b6ed7; font-weight:700; }
+        .text-danger { color:#b91c1c; font-weight:700; }
+        .text-success { color:#0b7e3d; font-weight:700; }
+        .mt-2 { margin-top:12px; }
+        .mb-1 { margin-bottom:8px; }
+        .flex-between { display:flex; justify-content:space-between; align-items:center; }
+        .calc-help { font-size:.8rem; opacity:.6; margin-top:4px; }
+        .tag { display:inline-block; background:rgba(43,110,215,.15); padding:2px 12px; border-radius:20px; font-size:.7rem; font-weight:600; }
+        .warning-box { background:rgba(220,38,38,.12); border-left:4px solid #b91c1c; padding:12px 16px; border-radius:1rem; margin-top:12px; }
+        .edu-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:10px 0; }
+        .edu-card { background:rgba(255,255,255,.5); padding:10px; border-radius:1rem; text-align:center; }
+        body.dark .edu-card { background:rgba(255,255,255,.08); }
+        .account-info { display:flex; flex-direction:column; gap:12px; }
+        .account-info .field { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid rgba(0,0,0,.05); }
+        body.dark .account-info .field { border-bottom-color:rgba(255,255,255,.1); }
+        .budget-select { margin-bottom:18px; }
+        .budget-form { display:flex; flex-direction:column; }
+    </style>
+</head>
+<body>
+    <!-- SPLASH -->
+    <div id="splash">
+        <div class="splash-content">
+            <div class="splash-icon">🐙</div>
+            <h1 style="color:white;margin-top:16px;font-weight:800;">NGITUNGLATOR 2</h1>
+            <p style="color:#e3f2ff;">Matematika Mati Aja</p>
+        </div>
+    </div>
+
+    <!-- KLARIFIKASI -->
+    <div id="clarify" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.55);backdrop-filter:blur(24px);z-index:1100;align-items:center;justify-content:center;padding:24px;">
+        <div class="glass-card clarify-card">
+            <i class="fas fa-scroll" style="font-size:2.8rem;color:#2b6ed7;"></i>
+            <h2 style="margin:16px 0;font-weight:800;">Klarifikasi</h2>
+            <p style="line-height:1.5;">Ngitunglator 2 adalah alat bantu perhitungan. Semua fitur bersifat edukatif & estimasi. Gunakan dengan bijak.</p>
+            <button id="btnUnderstand" class="btn-primary" style="margin-top:28px;">Saya Mengerti</button>
+        </div>
+    </div>
+
+    <!-- LOGIN SCREEN SERIUS & CANTIK -->
+    <div id="login-screen" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:radial-gradient(circle at 80% 20%, #0b2b5a, #040b17);z-index:1050;align-items:center;justify-content:center;padding:24px;overflow-y:auto;">
+        <div class="login-bg-decor"></div>
+        <div class="login-bg-decor2"></div>
+        <div class="login-card">
+            <div class="login-icon"><i class="fas fa-octopus"></i></div>
+            <h2 id="loginTitle" style="margin:10px 0 6px;font-size:1.8rem;font-weight:800;color:#fff;">Masuk</h2>
+            <p id="loginSub" style="margin-bottom:18px;opacity:.8;color:#cde4ff;">Silakan masuk ke akun Anda</p>
+
+            <div id="loginForm">
+                <input type="text" id="loginUsername" placeholder="Nama pengguna">
+                <input type="password" id="loginPassword" placeholder="Kata sandi">
+                <div id="loginMessage" class="login-error"></div>
+                <button id="btnLogin" class="btn-primary" style="width:100%;">Masuk</button>
+                <div style="margin-top:12px;font-size:.9rem;color:#cde4ff;">
+                    Belum punya akun? <span class="toggle-link" id="goToRegister">Daftar di sini</span>
+                </div>
+            </div>
+
+            <div id="registerForm" style="display:none;">
+                <input type="text" id="regUsername" placeholder="Nama pengguna (min 3)">
+                <input type="password" id="regPassword" placeholder="Kata sandi (min 4)">
+                <input type="password" id="regPasswordConfirm" placeholder="Konfirmasi kata sandi">
+                <div id="registerMessage" class="login-error"></div>
+                <button id="btnRegister" class="btn-primary" style="width:100%;">Daftar</button>
+                <div style="margin-top:12px;font-size:.9rem;color:#cde4ff;">
+                    Sudah punya akun? <span class="toggle-link" id="goToLogin">Masuk di sini</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- APP -->
+    <div id="app" style="display:none;">
+        <div class="container" id="mainContainer">
+            <!-- BERANDA -->
+            <div id="page-beranda" class="page-content">
+                <div class="flex-between" style="margin-bottom:32px;">
+                    <div>
+                        <h2 style="font-size:2rem;font-weight:800;letter-spacing:-.5px;">Halo, <span id="userDisplayName" style="background:linear-gradient(135deg,#1f6e8c,#2b6ed7);background-clip:text;-webkit-background-clip:text;color:transparent;">Sobat!</span></h2>
+                        <p style="opacity:.8;">Kamu serius suka matematika?</p>
+                    </div>
+                    <i class="fas fa-calculator" style="font-size:3rem;color:#1f6e8c;opacity:.9;"></i>
+                </div>
+                <div class="grid-2">
+                    <div class="menu-card" data-category="kalkulator"><i class="fas fa-square-root-alt"></i><span>Kalkulator</span></div>
+                    <div class="menu-card" data-category="keuangan"><i class="fas fa-coins"></i><span>Keuangan</span></div>
+                    <div class="menu-card" data-category="konversi"><i class="fas fa-ruler-combined"></i><span>Konversi</span></div>
+                    <div class="menu-card" data-category="budget"><i class="fas fa-wallet"></i><span>Budget</span></div>
+                    <div class="menu-card" data-category="judicedu"><i class="fas fa-ban" style="color:#b91c1c;"></i><span>JUDI ITU HARAM!!!</span></div>
+                    <div class="menu-card" data-category="favorit"><i class="fas fa-star"></i><span>Favorit</span></div>
+                </div>
+            </div>
+
+            <!-- RIWAYAT -->
+            <div id="page-riwayat" class="page-content" style="display:none;">
+                <h2 style="font-size:1.8rem;font-weight:800;"><i class="fas fa-history"></i> Riwayat</h2>
+                <div id="historyList"></div>
+                <div id="emptyHistory" class="empty-state"><i class="fas fa-box-open"></i> Belum ada riwayat.</div>
+            </div>
+            <!-- FAVORIT -->
+            <div id="page-favorit" class="page-content" style="display:none;">
+                <h2 style="font-size:1.8rem;font-weight:800;"><i class="fas fa-heart"></i> Favorit</h2>
+                <div id="favoritesList"></div>
+                <div id="emptyFav" class="empty-state"><i class="far fa-star"></i> Belum ada favorit.</div>
+            </div>
+            <!-- PENGATURAN -->
+            <div id="page-pengaturan" class="page-content" style="display:none;">
+                <h2 style="font-size:1.8rem;font-weight:800;"><i class="fas fa-sliders-h"></i> Pengaturan</h2>
+                <div class="tool-panel"><button id="darkModeToggle" class="btn-secondary"><i class="fas fa-moon"></i> Aktifkan Dark Mode</button></div>
+                <div class="tool-panel"><button id="clearHistoryBtn" class="btn-secondary"><i class="fas fa-trash-alt"></i> Hapus Riwayat</button></div>
+                <div class="tool-panel"><button id="clearFavBtn" class="btn-secondary"><i class="fas fa-star-of-life"></i> Hapus Semua Favorit</button></div>
+                <div class="tool-panel"><p><strong>🐙 NGITUNGLATOR 2 — v1.0</strong><br>Sebenarnya aplikasi ini gak berguna dan tidak menghasilkan keuntungan. aing buat ini cuman buat ngasah kemampuan aja</p></div>
+            </div>
+
+            <!-- AKUN -->
+            <div id="page-akun" class="page-content" style="display:none;">
+                <h2 style="font-size:1.8rem;font-weight:800;"><i class="fas fa-user-circle"></i> Akun Saya</h2>
+                <div class="tool-panel">
+                    <div class="account-info">
+                        <div class="field"><span>Nama pengguna</span> <strong id="akunUsername">-</strong></div>
+                        <div class="field"><span>Status</span> <strong style="color:#0b7e3d;">✓ Aktif</strong></div>
+                        <div style="margin-top:8px;">
+                            <button id="btnChangePass" class="btn-secondary" style="width:100%;"><i class="fas fa-key"></i> Ubah Kata Sandi</button>
+                        </div>
+                        <div style="margin-top:8px;">
+                            <button id="btnLogout" class="btn-primary" style="width:100%;background:linear-gradient(105deg,#b91c1c,#7f1d1d);"><i class="fas fa-sign-out-alt"></i> Keluar</button>
+                        </div>
+                    </div>
+                </div>
+                <div id="changePassArea" style="display:none;" class="tool-panel">
+                    <h3>Ubah Kata Sandi</h3>
+                    <input type="password" id="oldPass" placeholder="Kata sandi lama">
+                    <input type="password" id="newPass" placeholder="Kata sandi baru (min 4)">
+                    <input type="password" id="newPassConfirm" placeholder="Konfirmasi kata sandi baru">
+                    <div id="passMsg" class="login-error"></div>
+                    <button id="btnSavePass" class="btn-primary">Simpan</button>
+                    <button id="btnCancelPass" class="btn-secondary" style="margin-top:8px;">Batal</button>
+                </div>
+            </div>
+
+            <!-- KATEGORI VIEW -->
+            <div id="categoryView" style="display:none;">
+                <div class="back-btn" id="backHomeBtn"><i class="fas fa-arrow-left"></i> Kembali ke Beranda</div>
+                <h2 id="categoryTitle" style="font-size:1.8rem;font-weight:700;margin-bottom:16px;"></h2>
+                <div id="toolsList"></div>
+                <div id="activeToolArea" style="margin-top:24px;"></div>
+            </div>
+        </div>
+
+        <div class="bottom-nav">
+            <div class="nav-item" data-nav="beranda"><i class="fas fa-home"></i><span>Beranda</span></div>
+            <div class="nav-item" data-nav="riwayat"><i class="fas fa-scroll"></i><span>Riwayat</span></div>
+            <div class="nav-item" data-nav="favorit"><i class="fas fa-bookmark"></i><span>Favorit</span></div>
+            <div class="nav-item" data-nav="pengaturan"><i class="fas fa-cog"></i><span>Setelan</span></div>
+            <div class="nav-item" data-nav="akun"><i class="fas fa-user"></i><span>Akun</span></div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== SISTEM LOGIN ====================
+        const usersKey = 'ngitung_users';
+        const sessionKey = 'ngitung_session';
+
+        function getUsers() {
+            try {
+                return JSON.parse(localStorage.getItem(usersKey)) || [];
+            } catch { return []; }
+        }
+        function saveUsers(users) {
+            localStorage.setItem(usersKey, JSON.stringify(users));
+        }
+        function getSession() {
+            return localStorage.getItem(sessionKey) || null;
+        }
+        function setSession(username) {
+            localStorage.setItem(sessionKey, username);
+        }
+        function clearSession() {
+            localStorage.removeItem(sessionKey);
+        }
+
+        function registerUser(username, password) {
+            const users = getUsers();
+            if (users.find(u => u.username === username)) return { success: false, msg: 'Nama pengguna sudah terpakai.' };
+            if (username.length < 3) return { success: false, msg: 'Nama pengguna minimal 3 karakter.' };
+            if (password.length < 4) return { success: false, msg: 'Kata sandi minimal 4 karakter.' };
+            users.push({ username, password });
+            saveUsers(users);
+            return { success: true, msg: 'Pendaftaran berhasil! Silakan masuk.' };
+        }
+
+        function loginUser(username, password) {
+            const users = getUsers();
+            const user = users.find(u => u.username === username && u.password === password);
+            if (!user) return { success: false, msg: 'Nama pengguna atau kata sandi salah.' };
+            setSession(username);
+            return { success: true, msg: 'Login berhasil!' };
+        }
+
+        function logoutUser() {
+            clearSession();
+        }
+
+        function getCurrentUser() {
+            return getSession();
+        }
+
+        function isLoggedIn() {
+            return getSession() !== null;
+        }
+
+        // ==================== STORAGE LAIN ====================
+        let history = [];
+        let favorites = [];
+        let darkMode = false;
+        let currentPage = 'beranda';
+
+        function loadStorage() {
+            const h = localStorage.getItem('ngitung_history');
+            if(h) history = JSON.parse(h);
+            const f = localStorage.getItem('ngitung_favorites');
+            if(f) favorites = JSON.parse(f);
+            const t = localStorage.getItem('ngitung_theme');
+            if(t === 'dark') enableDarkMode(true);
+        }
+        function saveHistory() { localStorage.setItem('ngitung_history', JSON.stringify(history)); }
+        function saveFavorites() { localStorage.setItem('ngitung_favorites', JSON.stringify(favorites)); }
+
+        function addToHistory(title, detail, result) {
+            history.unshift({ id: Date.now(), title, detail, result, timestamp: new Date().toLocaleString() });
+            if(history.length > 50) history.pop();
+            saveHistory();
+            renderRiwayat();
+        }
+        function addToFavorites(id, name, cat, key) {
+            if(favorites.some(f => f.id === id)) return false;
+            favorites.push({ id, name, category: cat, toolKey: key });
+            saveFavorites();
+            renderFavorit();
+            return true;
+        }
+        function removeFavorite(id) { favorites = favorites.filter(f => f.id !== id); saveFavorites(); renderFavorit(); }
+
+        function renderRiwayat() {
+            const c = document.getElementById('historyList');
+            const e = document.getElementById('emptyHistory');
+            if(!history.length) { if(e) e.style.display='block'; c.innerHTML=''; return; }
+            if(e) e.style.display='none';
+            c.innerHTML = history.map(h => `<div class="history-item glass-card"><div><strong>${h.title}</strong><br><small>${h.timestamp}</small><div style="margin-top:6px;">${h.detail}</div><div class="text-accent" style="margin-top:6px;">= ${h.result}</div></div></div>`).join('');
+        }
+        function renderFavorit() {
+            const c = document.getElementById('favoritesList');
+            const e = document.getElementById('emptyFav');
+            if(!favorites.length) { if(e) e.style.display='block'; c.innerHTML=''; return; }
+            if(e) e.style.display='none';
+            c.innerHTML = favorites.map(f => `<div class="fav-item glass-card"><div><i class="fas fa-star" style="color:#f5b042;"></i> <strong>${f.name}</strong><div style="font-size:.75rem;">${f.category}</div></div><button class="btn-secondary" style="padding:8px 16px;border-radius:2rem;" data-favdel="${f.id}">Hapus</button></div>`).join('');
+            document.querySelectorAll('[data-favdel]').forEach(btn => btn.addEventListener('click', () => removeFavorite(Number(btn.dataset.favdel))));
+        }
+
+        function enableDarkMode(enable) { darkMode = enable; document.body.classList.toggle('dark', darkMode); localStorage.setItem('ngitung_theme', darkMode ? 'dark' : 'light'); }
+
+        const toolsRegistry = {};
+
+        function showTool(key, catTitle) {
+            const tool = toolsRegistry[key];
+            if(!tool) return;
+            const area = document.getElementById('activeToolArea');
+            area.innerHTML = `<div class="tool-panel glass-card"><h3><i class="fas fa-tools"></i> ${tool.name}</h3>${tool.render()}<div style="margin-top:20px;"><button id="saveFavToolBtn" class="btn-secondary"><i class="fas fa-heart"></i> Simpan ke Favorit</button></div></div>`;
+            tool.attachEvents(key, catTitle);
+            document.getElementById('saveFavToolBtn')?.addEventListener('click', () => {
+                addToFavorites(key, tool.name, catTitle, key);
+                alert(`✨ ${tool.name} disimpan di favorit!`);
+            });
+        }
+
+        // ========== FORMAT ANGKA ==========
+        function formatRupiah(value) {
+            let clean = value.replace(/[^0-9]/g, '');
+            if (!clean) return '';
+            return new Intl.NumberFormat('id-ID').format(parseInt(clean));
+        }
+
+        function attachFormatRupiah(selector) {
+            document.querySelectorAll(selector).forEach(input => {
+                input.addEventListener('input', function(e) {
+                    let raw = this.value.replace(/[^0-9]/g, '');
+                    let formatted = raw ? new Intl.NumberFormat('id-ID').format(parseInt(raw)) : '';
+                    this.value = formatted;
+                    this.dataset.raw = raw;
+                });
+                // Set initial
+                if (input.value) {
+                    let raw = input.value.replace(/[^0-9]/g, '');
+                    if (raw) {
+                        input.value = new Intl.NumberFormat('id-ID').format(parseInt(raw));
+                        input.dataset.raw = raw;
+                    }
+                }
+            });
+        }
+
+        function getRawNumber(input) {
+            if (input.dataset.raw !== undefined) return parseFloat(input.dataset.raw) || 0;
+            let raw = input.value.replace(/[^0-9]/g, '');
+            return parseFloat(raw) || 0;
+        }
+
+        // ========== EVALUATOR ==========
+        function evaluateExpression(str) {
+            try {
+                const sind = x => Math.sin(x * Math.PI / 180);
+                const cosd = x => Math.cos(x * Math.PI / 180);
+                const tand = x => Math.tan(x * Math.PI / 180);
+                let p = str.replace(/\^/g,'**').replace(/√\(?([\d.]+)\)?/g,'Math.sqrt($1)').replace(/log\(/g,'Math.log10(').replace(/sin\(/g,'sind(').replace(/cos\(/g,'cosd(').replace(/tan\(/g,'tand(').replace(/(\d+)!/g,(_,n)=>{let f=1;for(let i=2;i<=parseInt(n);i++)f*=i;return f;});
+                const fn = new Function('sind','cosd','tand',`return (${p})`);
+                return fn(sind, cosd, tand);
+            } catch(e) { return 'Error'; }
+        }
+
+        // ==================== TOOLS ====================
+        // ---- KALKULATOR ----
+        toolsRegistry['calculator_scientific'] = {
+            name: 'Kalkulator Ilmiah',
+            render: () => `<div class="calc-display" id="calcDisplay">0</div><div class="calc-help"><span class="tag">sin/cos/tan = derajat</span> <span class="tag">log = log10</span> <span class="tag">5! = faktorial</span></div><div class="calc-buttons" id="calcButtons"></div>`,
+            attachEvents: () => {
+                let expr = '', display = document.getElementById('calcDisplay');
+                const btns = ['7','8','9','/','4','5','6','*','1','2','3','-','0','.','=','+','C','^','√','log','sin','cos','tan','!','(',')'];
+                const container = document.getElementById('calcButtons');
+                container.innerHTML = btns.map(b => `<button class="calc-btn ${['/','*','-','+','^','√','log','sin','cos','tan','!','(',')'].includes(b)?'btn-operator':''}" data-btn="${b}">${b}</button>`).join('');
+                document.querySelectorAll('[data-btn]').forEach(btn => btn.addEventListener('click', function() {
+                    let v = this.dataset.btn;
+                    if(v === 'C') { expr = ''; }
+                    else if(v === '=') {
+                        let res = evaluateExpression(expr);
+                        if(typeof res === 'number') res = parseFloat(res.toFixed(8));
+                        expr = res.toString();
+                        addToHistory('Kalkulator', `= ${display.innerText}`, res);
+                    } else if(v === '√') expr += '√(';
+                    else if(v === '!') expr += '!';
+                    else expr += v;
+                    display.innerText = expr || '0';
+                }));
+            }
+        };
+
+        // ---- KEUANGAN ----
+        toolsRegistry['diskon'] = {
+            name:'Diskon',
+            render:()=>`<input id="hargaAwal" placeholder="Harga awal (Rp)"><input id="diskonPersen" placeholder="Diskon %"><button id="hitungDiskon" class="btn-primary">Hitung</button><div id="hasilDiskon" class="result-highlight mt-2"></div>`,
+            attachEvents:()=>{
+                document.getElementById('hitungDiskon')?.addEventListener('click',()=>{
+                    let h=getRawNumber(document.getElementById('hargaAwal'));
+                    let d=parseFloat(document.getElementById('diskonPersen').value) || 0;
+                    if(h<=0||d<0) { document.getElementById('hasilDiskon').innerHTML='<span class="text-danger">⚠️ Masukkan angka valid</span>'; return; }
+                    let akhir = h - (h*d/100);
+                    document.getElementById('hasilDiskon').innerHTML = `<strong><i class="fas fa-tag"></i> Harga Akhir: Rp ${new Intl.NumberFormat('id-ID').format(akhir)}</strong>`;
+                    addToHistory('Diskon',`${new Intl.NumberFormat('id-ID').format(h)} - ${d}%`,`Rp ${new Intl.NumberFormat('id-ID').format(akhir)}`);
+                });
+                attachFormatRupiah('#hargaAwal');
+            }
+        };
+        toolsRegistry['tabungan'] = {
+            name:'Target Tabungan',
+            render:()=>`<input id="targetUang" placeholder="Target uang (Rp)"><input id="tabungHarian" placeholder="Tabungan per hari (Rp)"><button id="hitungTabung" class="btn-primary">Hitung Hari</button><div id="hasilHari" class="result-highlight mt-2"></div>`,
+            attachEvents:()=>{
+                document.getElementById('hitungTabung')?.addEventListener('click',()=>{
+                    let t=getRawNumber(document.getElementById('targetUang'));
+                    let h=getRawNumber(document.getElementById('tabungHarian'));
+                    if(t<=0||h<=0) { document.getElementById('hasilHari').innerHTML='<span class="text-danger">⚠️ Masukkan angka > 0</span>'; return; }
+                    let hari=Math.ceil(t/h);
+                    document.getElementById('hasilHari').innerHTML = `<i class="fas fa-calendar-day"></i> Butuh ${hari} hari (≈${(hari/30).toFixed(1)} bulan)`;
+                    addToHistory('Tabungan',`Target ${new Intl.NumberFormat('id-ID').format(t)} per hari ${new Intl.NumberFormat('id-ID').format(h)}`, `${hari} hari`);
+                });
+                attachFormatRupiah('#targetUang, #tabungHarian');
+            }
+        };
+
+        // ---- BUDGET MAKANAN & JAJAN (GABUNGAN) ----
+        toolsRegistry['budget_makanan'] = {
+            name: '🍽️ Budget Makanan & Jajan',
+            render: () => `
+                <div class="budget-select">
+                    <select id="budgetCategory">
+                        <option value="nasgor">🐙 Nasi Goreng</option>
+                        <option value="mieayam">🍜 Mie Ayam</option>
+                        <option value="seblak">🌶️ Seblak</option>
+                        <option value="esteh">🧋 Es Teh</option>
+                        <option value="topup">🎮 Top Up Game</option>
+                        <option value="pulang">🚍 Pulang Sekolah</option>
+                        <option value="nongkrong">☕ Nongkrong</option>
+                    </select>
+                </div>
+                <div id="budgetFormArea" class="budget-form"></div>
+                <button id="hitungBudget" class="btn-primary">Hitung</button>
+                <div id="hasilBudget" class="result-highlight mt-2"></div>
+            `,
+            attachEvents: () => {
+                const categoryMap = {
+                    nasgor: {
+                        fields: `<input id="bNasgor" placeholder="Jumlah orang" type="text">`,
+                        calculate: () => {
+                            let org = parseInt(document.getElementById('bNasgor').value) || 0;
+                            if(org<=0) return { error: 'Masukkan jumlah orang > 0' };
+                            let beras=org*0.15, telur=Math.ceil(org*.8), bawang=Math.ceil(org*.5);
+                            return { result: `Untuk ${org} orang:<br>🍚 Beras: ${beras.toFixed(2)} kg<br>🥚 Telur: ${telur} butir<br>🧅 Bawang: ${bawang} siung` };
+                        },
+                        history: (val) => val
+                    },
+                    mieayam: {
+                        fields: `<input id="bMaUang" placeholder="Uang bulanan (Rp)" type="text"><input id="bMaTabung" placeholder="Target tabungan (Rp)" type="text"><input id="bMaHarga" placeholder="Harga mie ayam (Rp)" type="text">`,
+                        calculate: () => {
+                            let u=getRawNumber(document.getElementById('bMaUang'));
+                            let t=getRawNumber(document.getElementById('bMaTabung'));
+                            let h=getRawNumber(document.getElementById('bMaHarga'));
+                            if(u<=0||t<0||h<=0) return { error: 'Masukkan angka valid' };
+                            let sisa=u-t;
+                            if(sisa<0) return { error: 'Tabungan > uang bulanan' };
+                            let mangkok=Math.floor(sisa/h);
+                            return { result: `💰 Uang: Rp ${new Intl.NumberFormat('id-ID').format(u)}<br>🏦 Tabung: Rp ${new Intl.NumberFormat('id-ID').format(t)}<br>💵 Sisa: Rp ${new Intl.NumberFormat('id-ID').format(sisa)}<br>🍜 Harga: Rp ${new Intl.NumberFormat('id-ID').format(h)}<br><span class="text-success">🍜 Kamu bisa beli <strong>${mangkok}</strong> mangkok</span><br><small style="opacity:.6;">⚠️ Tidak termasuk es teh, kerupuk, dll.</small>` };
+                        },
+                        history: (val) => val
+                    },
+                    seblak: {
+                        fields: `<input id="bSebBudget" placeholder="Budget jajan (Rp)" type="text"><input id="bSebHarga" placeholder="Harga seblak (Rp)" type="text">`,
+                        calculate: () => {
+                            let b=getRawNumber(document.getElementById('bSebBudget'));
+                            let h=getRawNumber(document.getElementById('bSebHarga'));
+                            if(b<=0||h<=0) return { error: 'Masukkan angka > 0' };
+                            let porsi=Math.floor(b/h), sisa=b-(porsi*h);
+                            return { result: `💸 Budget: Rp ${new Intl.NumberFormat('id-ID').format(b)}<br>🌶️ Harga: Rp ${new Intl.NumberFormat('id-ID').format(h)}<br><span class="text-success">🌶️ Bisa beli <strong>${porsi}</strong> porsi</span><br>💰 Sisa: Rp ${new Intl.NumberFormat('id-ID').format(sisa)}` };
+                        },
+                        history: (val) => val
+                    },
+                    esteh: {
+                        fields: `<input id="bEtUang" placeholder="Uang (Rp)" type="text"><input id="bEtHarga" placeholder="Harga es teh (Rp)" type="text">`,
+                        calculate: () => {
+                            let u=getRawNumber(document.getElementById('bEtUang'));
+                            let h=getRawNumber(document.getElementById('bEtHarga'));
+                            if(u<=0||h<=0) return { error: 'Masukkan angka > 0' };
+                            let gelas=Math.floor(u/h);
+                            return { result: `🧋 Uang Rp ${new Intl.NumberFormat('id-ID').format(u)}<br>🧋 Harga Rp ${new Intl.NumberFormat('id-ID').format(h)}<br><span class="text-success">Kamu bisa beli <strong>${gelas}</strong> gelas</span><br><small style="opacity:.6;">☠️ Ginjal tidak termasuk.</small>` };
+                        },
+                        history: (val) => val
+                    },
+                    topup: {
+                        fields: `<input id="bTuBudget" placeholder="Budget (Rp)" type="text"><input id="bTuHarga" placeholder="Harga paket (Rp)" type="text">`,
+                        calculate: () => {
+                            let b=getRawNumber(document.getElementById('bTuBudget'));
+                            let h=getRawNumber(document.getElementById('bTuHarga'));
+                            if(b<=0||h<=0) return { error: 'Masukkan angka > 0' };
+                            let paket=Math.floor(b/h);
+                            return { result: `💰 Budget: Rp ${new Intl.NumberFormat('id-ID').format(b)}<br>🎮 Harga: Rp ${new Intl.NumberFormat('id-ID').format(h)}<br><span class="text-success">Bisa beli <strong>${paket}</strong> paket</span>` };
+                        },
+                        history: (val) => val
+                    },
+                    pulang: {
+                        fields: `<input id="bPsOngkos" placeholder="Ongkos harian (Rp)" type="text"><input id="bPsHari" placeholder="Hari sekolah" type="text">`,
+                        calculate: () => {
+                            let o=getRawNumber(document.getElementById('bPsOngkos'));
+                            let h=parseInt(document.getElementById('bPsHari').value) || 0;
+                            if(o<=0||h<=0) return { error: 'Masukkan angka > 0' };
+                            let total=o*h;
+                            return { result: `🚍 Ongkos: Rp ${new Intl.NumberFormat('id-ID').format(o)}/hari<br>📅 ${h} hari<br><span class="text-success">Total: Rp ${new Intl.NumberFormat('id-ID').format(total)}</span>` };
+                        },
+                        history: (val) => val
+                    },
+                    nongkrong: {
+                        fields: `<input id="bNkBudget" placeholder="Budget bulanan (Rp)" type="text"><input id="bNkHarga" placeholder="Harga sekali nongkrong (Rp)" type="text">`,
+                        calculate: () => {
+                            let b=getRawNumber(document.getElementById('bNkBudget'));
+                            let h=getRawNumber(document.getElementById('bNkHarga'));
+                            if(b<=0||h<=0) return { error: 'Masukkan angka > 0' };
+                            let kali=Math.floor(b/h);
+                            return { result: `💰 Budget: Rp ${new Intl.NumberFormat('id-ID').format(b)}<br>☕ Harga: Rp ${new Intl.NumberFormat('id-ID').format(h)}<br><span class="text-success">Kamu bisa nongkrong <strong>${kali}</strong> kali</span><br><small style="opacity:.6;">Setelah itu jadi makhluk rumahan.</small>` };
+                        },
+                        history: (val) => val
+                    }
+                };
+
+                function renderForm(category) {
+                    const area = document.getElementById('budgetFormArea');
+                    const data = categoryMap[category];
+                    if(!data) return;
+                    area.innerHTML = data.fields;
+                    // apply format rupiah to all text inputs inside area
+                    area.querySelectorAll('input[type="text"]').forEach(inp => {
+                        inp.addEventListener('input', function() {
+                            let raw = this.value.replace(/[^0-9]/g, '');
+                            let formatted = raw ? new Intl.NumberFormat('id-ID').format(parseInt(raw)) : '';
+                            this.value = formatted;
+                            this.dataset.raw = raw;
+                        });
+                        // initial
+                        if (inp.value) {
+                            let raw = inp.value.replace(/[^0-9]/g, '');
+                            if (raw) {
+                                inp.value = new Intl.NumberFormat('id-ID').format(parseInt(raw));
+                                inp.dataset.raw = raw;
+                            }
+                        }
+                    });
+                }
+
+                renderForm('nasgor');
+                document.getElementById('budgetCategory')?.addEventListener('change', function() {
+                    renderForm(this.value);
+                });
+
+                document.getElementById('hitungBudget')?.addEventListener('click', function() {
+                    const cat = document.getElementById('budgetCategory').value;
+                    const data = categoryMap[cat];
+                    if(!data) return;
+                    const result = data.calculate();
+                    const el = document.getElementById('hasilBudget');
+                    if(result.error) {
+                        el.innerHTML = `<span class="text-danger">⚠️ ${result.error}</span>`;
+                        return;
+                    }
+                    el.innerHTML = result.result;
+                    // Add to history
+                    let detail = '';
+                    const inputs = document.querySelectorAll('#budgetFormArea input');
+                    inputs.forEach(inp => { if(inp.value) detail += inp.value + ' '; });
+                    addToHistory('Budget ' + cat, detail.trim(), result.result.replace(/<br>/g,' | ').replace(/<[^>]+>/g,''));
+                });
+            }
+        };
+
+        // ---- KONVERSI ----
+        toolsRegistry['suhu'] = {
+            name:'Konversi Suhu',
+            render:()=>`<input id="suhuInput" placeholder="Nilai"><select id="fromUnit"><option>Celsius</option><option>Fahrenheit</option><option>Kelvin</option></select><select id="toUnit"><option>Fahrenheit</option><option>Celsius</option><option>Kelvin</option></select><button id="konvSuhu" class="btn-primary">Konversi</button><div id="hasilSuhu" class="result-highlight mt-2"></div>`,
+            attachEvents:()=>{
+                document.getElementById('konvSuhu')?.addEventListener('click',()=>{
+                    let v=parseFloat(document.getElementById('suhuInput').value) || 0;
+                    if(isNaN(v)){document.getElementById('hasilSuhu').innerHTML='<span class="text-danger">⚠️ Angka</span>';return;}
+                    let from=document.getElementById('fromUnit').value, to=document.getElementById('toUnit').value, r=v;
+                    if(from==='Celsius'&&to==='Fahrenheit') r=v*9/5+32;
+                    else if(from==='Fahrenheit'&&to==='Celsius') r=(v-32)*5/9;
+                    else if(from==='Celsius'&&to==='Kelvin') r=v+273.15;
+                    else if(from==='Kelvin'&&to==='Celsius') r=v-273.15;
+                    else if(from==='Fahrenheit'&&to==='Kelvin') r=(v-32)*5/9+273.15;
+                    else if(from==='Kelvin'&&to==='Fahrenheit') r=(v-273.15)*9/5+32;
+                    document.getElementById('hasilSuhu').innerHTML=`<i class="fas fa-temperature-high"></i> Hasil: ${r.toFixed(2)} ${to}`;
+                    addToHistory('Konversi Suhu',`${v} ${from} → ${to}`,`${r.toFixed(2)} ${to}`);
+                });
+            }
+        };
+        toolsRegistry['panjang'] = {
+            name:'Konversi Panjang',
+            render:()=>`<input id="meter" placeholder="meter (m)"><button id="konvPanjang" class="btn-primary">ke cm</button><div id="hasilPanjang" class="result-highlight mt-2"></div>`,
+            attachEvents:()=>{
+                document.getElementById('konvPanjang')?.addEventListener('click',()=>{
+                    let m=parseFloat(document.getElementById('meter').value) || 0;
+                    if(m<0){document.getElementById('hasilPanjang').innerHTML='<span class="text-danger">⚠️ ≥0</span>';return;}
+                    let cm=m*100;
+                    document.getElementById('hasilPanjang').innerHTML=`<i class="fas fa-ruler"></i> ${cm} cm`;
+                    addToHistory('Konversi Panjang',`${m} m`,`${cm} cm`);
+                });
+            }
+        };
+
+        // ==================== ANTI JUDI TOOLS ====================
+        toolsRegistry['kasino_simulator'] = {
+            name: 'Judi membuat mu rugi! Sudah haram GK untung. Apa coba',
+            render: () => `
+                <div style="background:#fef2f2;padding:12px;border-radius:1.5rem;margin-bottom:16px;border:1px solid #fecaca;">
+                    <i class="fas fa-exclamation-triangle" style="color:#b91c1c;"></i>
+                    <strong style="color:#991b1b;">بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ</strong>
+                    <p style="margin-top:6px;font-size:.9rem;">Fitur ini <strong>edukasi</strong> — menunjukkan bahwa judi secara matematis <strong>tidak menguntungkan</strong> dan haram.</p>
+                </div>
+                <input id="judiModal" placeholder="Modal awal (Rp)" type="text" value="100000">
+                <input id="judiMain" placeholder="Jumlah permainan" type="text" value="100">
+                <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+                    <label style="display:flex;align-items:center;gap:6px;"><input type="radio" name="judiType" value="50" checked> 50:50 (fair)</label>
+                    <label style="display:flex;align-items:center;gap:6px;"><input type="radio" name="judiType" value="45"> 45:55 (house edge 10%)</label>
+                    <label style="display:flex;align-items:center;gap:6px;"><input type="radio" name="judiType" value="40"> 40:60 (house edge 20%)</label>
+                </div>
+                <button id="hitungJudi" class="btn-primary">Simulasi & Edukasi</button>
+                <div id="hasilJudi" class="result-highlight mt-2"></div>
+                <div class="warning-box">
+                    <i class="fas fa-ban" style="color:#b91c1c;"></i>
+                    <strong style="color:#991b1b;">JUDI ITU HARAM</strong> — dan secara matematis selalu merugikan dalam jangka panjang.
+                </div>
+            `,
+            attachEvents: () => {
+                document.getElementById('hitungJudi')?.addEventListener('click', function() {
+                    let modal = getRawNumber(document.getElementById('judiModal'));
+                    let main = parseInt(document.getElementById('judiMain').value) || 0;
+                    let type = document.querySelector('input[name="judiType"]:checked');
+                    let peluangMenang = parseFloat(type ? type.value : 50) / 100;
+                    let peluangKalah = 1 - peluangMenang;
+                    let el = document.getElementById('hasilJudi');
+                    if (modal<=0||main<=0) {
+                        el.innerHTML = '<span class="text-danger">⚠️ Masukkan angka > 0</span>';
+                        return;
+                    }
+                    let taruhan = modal / 10;
+                    let evPerGame = (peluangMenang * taruhan) - (peluangKalah * taruhan);
+                    let simRata = 0, simUntung = 0, simRugi = 0;
+                    for (let s=0; s<1000; s++) {
+                        let saldo = modal;
+                        for (let i=0; i<main; i++) {
+                            if (Math.random() < peluangMenang) saldo += taruhan;
+                            else saldo -= taruhan;
+                            if (saldo <= 0) { saldo = 0; break; }
+                        }
+                        simRata += saldo;
+                        if (saldo > modal) simUntung++;
+                        else if (saldo < modal) simRugi++;
+                    }
+                    simRata /= 1000;
+                    let houseEdge = (peluangKalah - peluangMenang) * 100;
+                    let winRate = peluangMenang * 100;
+                    let loseRate = peluangKalah * 100;
+
+                    el.innerHTML = `
+                        <div class="edu-grid">
+                            <div class="edu-card"><i class="fas fa-arrow-up" style="color:#22c55e;"></i> Peluang Menang<br><strong>${winRate.toFixed(1)}%</strong></div>
+                            <div class="edu-card"><i class="fas fa-arrow-down" style="color:#ef4444;"></i> Peluang Kalah<br><strong>${loseRate.toFixed(1)}%</strong></div>
+                            <div class="edu-card"><i class="fas fa-building"></i> House Edge<br><strong>${houseEdge.toFixed(1)}%</strong></div>
+                            <div class="edu-card"><i class="fas fa-calculator"></i> EV per Game<br><strong>Rp ${new Intl.NumberFormat('id-ID').format(evPerGame)}</strong></div>
+                        </div>
+                        <div style="background:rgba(0,0,0,.05);padding:10px;border-radius:1rem;margin:12px 0;">
+                            <strong>📊 Simulasi Monte Carlo (1000x)</strong><br>
+                            Rata-rata akhir: <strong>Rp ${new Intl.NumberFormat('id-ID').format(simRata)}</strong>
+                            ${simRata < modal ? `<span class="text-danger"> (rugi Rp ${new Intl.NumberFormat('id-ID').format(modal - simRata)})</span>` : `<span class="text-success"> (untung Rp ${new Intl.NumberFormat('id-ID').format(simRata - modal)})</span>`}
+                            <br>Persentase simulasi untung: <strong>${(simUntung/1000*100).toFixed(1)}%</strong>
+                            <br>Persentase simulasi rugi: <strong>${(simRugi/1000*100).toFixed(1)}%</strong>
+                        </div>
+                        <div style="background:#fef2f2;padding:10px;border-radius:1rem;border:1px solid #fecaca;margin-top:8px;">
+                            <i class="fas fa-info-circle" style="color:#b91c1c;"></i>
+                            ${houseEdge > 0 
+                                ? `🚨 <strong>House edge ${houseEdge.toFixed(1)}%</strong> — setiap Rp10.000 taruhan, rata-rata Rp${new Intl.NumberFormat('id-ID').format(taruhan*houseEdge/100)} menjadi milik bandar. Makin sering bermain, makin besar kerugian.`
+                                : `⚖️ Pada peluang 50:50, secara teori tidak untung/rugi, tapi <strong>risiko kekalahan tetap besar</strong> dan judi tetap haram.`}
+                        </div>
+                        <div style="margin-top:12px;font-weight:bold;color:#b91c1c;text-align:center;">
+                            🚫 <u>Judi tidak pernah menjadi solusi keuangan. Hanya merusak.</u>
+                        </div>
+                    `;
+                    addToHistory('Judi bikin rugi!', `modal ${new Intl.NumberFormat('id-ID').format(modal)}, ${main} permainan, house edge ${houseEdge.toFixed(1)}%`, `rata-rata akhir ${new Intl.NumberFormat('id-ID').format(simRata)}`);
+                });
+                attachFormatRupiah('#judiModal');
+            }
+        };
+
+        toolsRegistry['analisis_isian'] = {
+            name: '🎮 Analisis Risiko Isian',
+            render: () => `
+                <div style="background:#fef2f2;padding:12px;border-radius:1.5rem;margin-bottom:16px;border:1px solid #fecaca;">
+                    <i class="fas fa-exclamation-triangle" style="color:#b91c1c;"></i>
+                    <strong style="color:#991b1b;">ISIAN: NEW GENERATION JUDI, SI HARAM BARU</strong>
+                    <p style="margin-top:6px;font-size:.9rem;">"Isian" adalah patungan uang lalu diperebutkan lewat pertandingan game. Ini adalah <strong>bentuk judi modern</strong> yang merugikan.</p>
+                </div>
+                <input id="isianPeserta" placeholder="Jumlah peserta" type="number" value="10">
+                <input id="isianNominal" placeholder="Nominal isian per orang (Rp)" type="text" value="50000">
+                <input id="isianPemenang" placeholder="Jumlah pemenang" type="number" value="1">
+                <input id="isianFee" placeholder="Fee admin (%)" type="number" value="10">
+                <button id="hitungIsian" class="btn-primary">Analisis Risiko</button>
+                <div id="hasilIsian" class="result-highlight mt-2"></div>
+                <div class="warning-box">
+                    <i class="fas fa-ban" style="color:#b91c1c;"></i>
+                    <strong style="color:#991b1b;">ISIAN = JUDI</strong> — mayoritas peserta kehilangan uangnya. Hanya admin dan pemenang yang diuntungkan.
+                </div>
+            `,
+            attachEvents: () => {
+                document.getElementById('hitungIsian')?.addEventListener('click', function() {
+                    let peserta = parseInt(document.getElementById('isianPeserta').value) || 0;
+                    let nominal = getRawNumber(document.getElementById('isianNominal'));
+                    let pemenang = parseInt(document.getElementById('isianPemenang').value) || 0;
+                    let fee = parseFloat(document.getElementById('isianFee').value) || 0;
+                    let el = document.getElementById('hasilIsian');
+
+                    if (peserta<=0 || nominal<=0 || pemenang<=0 || pemenang>peserta || fee<0) {
+                        el.innerHTML = '<span class="text-danger">⚠️ Masukkan angka valid (pemenang ≤ peserta, fee ≥ 0)</span>';
+                        return;
+                    }
+
+                    let totalPot = peserta * nominal;
+                    let potonganAdmin = totalPot * (fee/100);
+                    let hadiahBersih = totalPot - potonganAdmin;
+                    let hadiahPerPemenang = hadiahBersih / pemenang;
+                    let peluangMenang = pemenang / peserta * 100;
+                    let peluangKalah = 100 - peluangMenang;
+                    let ev = (peluangMenang/100) * (hadiahPerPemenang - nominal) + (peluangKalah/100) * (-nominal);
+
+                    el.innerHTML = `
+                        <div class="edu-grid">
+                            <div class="edu-card"><i class="fas fa-users"></i> Peserta<br><strong>${peserta} orang</strong></div>
+                            <div class="edu-card"><i class="fas fa-money-bill"></i> Total Pot<br><strong>Rp ${new Intl.NumberFormat('id-ID').format(totalPot)}</strong></div>
+                            <div class="edu-card"><i class="fas fa-hand-holding-usd"></i> Fee Admin<br><strong>${fee}% (Rp ${new Intl.NumberFormat('id-ID').format(potonganAdmin)})</strong></div>
+                            <div class="edu-card"><i class="fas fa-trophy"></i> Hadiah Bersih<br><strong>Rp ${new Intl.NumberFormat('id-ID').format(hadiahBersih)}</strong> (${pemenang} pemenang)</div>
+                            <div class="edu-card"><i class="fas fa-arrow-up" style="color:#22c55e;"></i> Peluang Menang<br><strong>${peluangMenang.toFixed(1)}%</strong></div>
+                            <div class="edu-card"><i class="fas fa-arrow-down" style="color:#ef4444;"></i> Peluang Kalah<br><strong>${peluangKalah.toFixed(1)}%</strong></div>
+                            <div class="edu-card"><i class="fas fa-calculator"></i> Nilai Harapan (EV)<br><strong>Rp ${new Intl.NumberFormat('id-ID').format(ev)}</strong></div>
+                            <div class="edu-card"><i class="fas fa-user-tag"></i> Hadiah per Pemenang<br><strong>Rp ${new Intl.NumberFormat('id-ID').format(hadiahPerPemenang)}</strong></div>
+                        </div>
+                        <div style="background:rgba(0,0,0,.05);padding:10px;border-radius:1rem;margin-top:12px;">
+                            <strong>📌 Analisis Edukatif:</strong><br>
+                            • Mayoritas peserta (${peluangKalah.toFixed(1)}%) akan <span class="text-danger">kehilangan uang</span> yang disetor.<br>
+                            • Uang hanya berpindah dari peserta yang kalah ke pemenang, <strong>ditambah potongan admin</strong>.<br>
+                            • Nilai harapan (EV) negatif (<span class="text-danger">Rp ${new Intl.NumberFormat('id-ID').format(ev)}</span>) berarti rata-rata setiap peserta <strong>rugi</strong>.<br>
+                            • Admin selalu untung (fee ${fee}%) terlepas dari siapa pemenangnya.
+                        </div>
+                        <div style="margin-top:12px;font-weight:bold;color:#b91c1c;text-align:center;">
+                            🚫 <u>Isian adalah judi. Jangan tertipu dengan istilah "komunitas game".</u>
+                        </div>
+                    `;
+                    addToHistory('Analisis Isian', `${peserta} peserta × Rp ${new Intl.NumberFormat('id-ID').format(nominal)}, fee ${fee}%, ${pemenang} pemenang`, `EV Rp ${new Intl.NumberFormat('id-ID').format(ev)}`);
+                });
+                attachFormatRupiah('#isianNominal');
+            }
+        };
+
+        // ==================== KATEGORI ====================
+        const categoryTools = {
+            kalkulator: ['calculator_scientific'],
+            keuangan: ['diskon', 'tabungan'],
+            konversi: ['suhu', 'panjang'],
+            budget: ['budget_makanan'],
+            judicedu: ['kasino_simulator', 'analisis_isian']
+        };
+
+        function renderCategory(categoryId) {
+            const catName = {
+                kalkulator:'Kalkulator',
+                keuangan:'Keuangan',
+                konversi:'Konversi',
+                budget:'Budget',
+                judicedu:'JUDI ITU HARAM!!!'
+            }[categoryId];
+            document.getElementById('categoryTitle').innerHTML = `<i class="fas fa-layer-group"></i> ${catName}`;
+            const toolsDiv = document.getElementById('toolsList');
+            const keys = categoryTools[categoryId] || [];
+            if (!keys.length) {
+                toolsDiv.innerHTML = `<div class="empty-state">Belum ada alat untuk kategori ini.</div>`;
+                document.getElementById('activeToolArea').innerHTML = '';
+                return;
+            }
+            toolsDiv.innerHTML = `<div class="grid-2">${keys.map(k => `<div class="menu-card" data-tool="${k}"><i class="fas fa-calculator"></i><span>${toolsRegistry[k]?.name || k}</span></div>`).join('')}</div>`;
+            document.querySelectorAll('[data-tool]').forEach(el => {
+                el.addEventListener('click', () => showTool(el.dataset.tool, catName));
+            });
+            document.getElementById('activeToolArea').innerHTML = '';
+        }
+
+        // ==================== NAVIGASI ====================
+        function showPage(page) {
+            document.querySelectorAll('.page-content').forEach(p => p.style.display = 'none');
+            document.getElementById(`page-${page}`).style.display = 'block';
+            document.getElementById('categoryView').style.display = 'none';
+            if(page === 'riwayat') renderRiwayat();
+            if(page === 'favorit') renderFavorit();
+            if(page === 'akun') renderAkun();
+            currentPage = page;
+            document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+            document.querySelector(`.nav-item[data-nav="${page}"]`)?.classList.add('active');
+        }
+
+        function showCategory(cat) { showPage('beranda'); document.getElementById('categoryView').style.display = 'block'; document.getElementById('page-beranda').style.display = 'none'; renderCategory(cat); }
+
+        // ==================== HALAMAN AKUN ====================
+        function renderAkun() {
+            const user = getCurrentUser();
+            if (user) {
+                document.getElementById('akunUsername').textContent = user;
+                document.getElementById('userDisplayName').textContent = user;
+            } else {
+                document.getElementById('akunUsername').textContent = '(tidak dikenal)';
+            }
+        }
+
+        // ==================== INIT ====================
+        window.onload = function() {
+            loadStorage();
+
+            setTimeout(() => {
+                document.getElementById('splash').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('splash').style.display = 'none';
+                    if(!localStorage.getItem('clarified')) {
+                        document.getElementById('clarify').style.display = 'flex';
+                    } else {
+                        if (isLoggedIn()) {
+                            document.getElementById('login-screen').style.display = 'none';
+                            document.getElementById('app').style.display = 'block';
+                            showPage('beranda');
+                            renderAkun();
+                        } else {
+                            document.getElementById('login-screen').style.display = 'flex';
+                        }
+                    }
+                }, 300);
+            }, 1400);
+
+            // ========== EVENT LOGIN ==========
+            document.getElementById('goToRegister')?.addEventListener('click', function() {
+                document.getElementById('loginForm').style.display = 'none';
+                document.getElementById('registerForm').style.display = 'block';
+                document.getElementById('loginTitle').textContent = 'Daftar';
+                document.getElementById('loginSub').textContent = 'Buat akun baru';
+                document.getElementById('loginMessage').textContent = '';
+                document.getElementById('registerMessage').textContent = '';
+            });
+            document.getElementById('goToLogin')?.addEventListener('click', function() {
+                document.getElementById('loginForm').style.display = 'block';
+                document.getElementById('registerForm').style.display = 'none';
+                document.getElementById('loginTitle').textContent = 'Masuk';
+                document.getElementById('loginSub').textContent = 'Silakan masuk ke akun Anda';
+                document.getElementById('loginMessage').textContent = '';
+                document.getElementById('registerMessage').textContent = '';
+            });
+
+            document.getElementById('btnLogin')?.addEventListener('click', function() {
+                const username = document.getElementById('loginUsername').value.trim();
+                const password = document.getElementById('loginPassword').value;
+                const msg = document.getElementById('loginMessage');
+                if (!username || !password) {
+                    msg.textContent = 'Harap isi semua field.';
+                    return;
+                }
+                const result = loginUser(username, password);
+                if (result.success) {
+                    msg.style.color = '#69db7c';
+                    msg.textContent = result.msg;
+                    setTimeout(() => {
+                        document.getElementById('login-screen').style.display = 'none';
+                        document.getElementById('app').style.display = 'block';
+                        showPage('beranda');
+                        renderAkun();
+                    }, 500);
+                } else {
+                    msg.style.color = '#ff6b6b';
+                    msg.textContent = result.msg;
+                }
+            });
+
+            document.getElementById('btnRegister')?.addEventListener('click', function() {
+                const username = document.getElementById('regUsername').value.trim();
+                const password = document.getElementById('regPassword').value;
+                const confirm = document.getElementById('regPasswordConfirm').value;
+                const msg = document.getElementById('registerMessage');
+                if (!username || !password || !confirm) {
+                    msg.textContent = 'Harap isi semua field.';
+                    return;
+                }
+                if (password !== confirm) {
+                    msg.textContent = 'Kata sandi tidak cocok.';
+                    return;
+                }
+                const result = registerUser(username, password);
+                if (result.success) {
+                    msg.style.color = '#69db7c';
+                    msg.textContent = result.msg;
+                    document.getElementById('regUsername').value = '';
+                    document.getElementById('regPassword').value = '';
+                    document.getElementById('regPasswordConfirm').value = '';
+                    setTimeout(() => {
+                        document.getElementById('goToLogin').click();
+                        document.getElementById('loginUsername').value = username;
+                        document.getElementById('loginPassword').value = '';
+                        document.getElementById('loginMessage').textContent = 'Silakan masuk dengan akun baru Anda.';
+                        document.getElementById('loginMessage').style.color = '#69db7c';
+                    }, 1000);
+                } else {
+                    msg.style.color = '#ff6b6b';
+                    msg.textContent = result.msg;
+                }
+            });
+
+            document.getElementById('loginPassword')?.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') document.getElementById('btnLogin').click();
+            });
+            document.getElementById('regPasswordConfirm')?.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') document.getElementById('btnRegister').click();
+            });
+
+            // ========== NAVIGASI ==========
+            document.getElementById('backHomeBtn')?.addEventListener('click', function() {
+                document.getElementById('categoryView').style.display = 'none';
+                document.getElementById('page-beranda').style.display = 'block';
+            });
+
+            document.querySelectorAll('.menu-card[data-category]').forEach(el => {
+                el.addEventListener('click', function() {
+                    let cat = this.dataset.category;
+                    if(cat === 'favorit') showPage('favorit');
+                    else showCategory(cat);
+                });
+            });
+
+            document.querySelectorAll('.nav-item').forEach(nav => {
+                nav.addEventListener('click', function() {
+                    showPage(this.dataset.nav);
+                });
+            });
+
+            // ========== PENGATURAN ==========
+            document.getElementById('darkModeToggle')?.addEventListener('click', function() {
+                enableDarkMode(!darkMode);
+            });
+            document.getElementById('clearHistoryBtn')?.addEventListener('click', function() {
+                history = [];
+                saveHistory();
+                renderRiwayat();
+                alert('Riwayat dihapus');
+            });
+            document.getElementById('clearFavBtn')?.addEventListener('click', function() {
+                favorites = [];
+                saveFavorites();
+                renderFavorit();
+                alert('Semua favorit dihapus');
+            });
+
+            // ========== AKUN ==========
+            document.getElementById('btnLogout')?.addEventListener('click', function() {
+                if (confirm('Yakin ingin keluar?')) {
+                    logoutUser();
+                    document.getElementById('app').style.display = 'none';
+                    document.getElementById('login-screen').style.display = 'flex';
+                    document.getElementById('loginForm').style.display = 'block';
+                    document.getElementById('registerForm').style.display = 'none';
+                    document.getElementById('loginTitle').textContent = 'Masuk';
+                    document.getElementById('loginSub').textContent = 'Silakan masuk ke akun Anda';
+                    document.getElementById('loginMessage').textContent = '';
+                    document.getElementById('loginUsername').value = '';
+                    document.getElementById('loginPassword').value = '';
+                }
+            });
+
+            document.getElementById('btnChangePass')?.addEventListener('click', function() {
+                const area = document.getElementById('changePassArea');
+                area.style.display = area.style.display === 'none' ? 'block' : 'none';
+                document.getElementById('oldPass').value = '';
+                document.getElementById('newPass').value = '';
+                document.getElementById('newPassConfirm').value = '';
+                document.getElementById('passMsg').textContent = '';
+            });
+
+            document.getElementById('btnCancelPass')?.addEventListener('click', function() {
+                document.getElementById('changePassArea').style.display = 'none';
+            });
+
+            document.getElementById('btnSavePass')?.addEventListener('click', function() {
+                const user = getCurrentUser();
+                if (!user) { alert('Sesi tidak valid.'); return; }
+                const old = document.getElementById('oldPass').value;
+                const newPass = document.getElementById('newPass').value;
+                const confirm = document.getElementById('newPassConfirm').value;
+                const msg = document.getElementById('passMsg');
+                const users = getUsers();
+                const userData = users.find(u => u.username === user);
+                if (!userData) {
+                    msg.textContent = 'Akun tidak ditemukan.';
+                    return;
+                }
+                if (userData.password !== old) {
+                    msg.textContent = 'Kata sandi lama salah.';
+                    return;
+                }
+                if (newPass.length < 4) {
+                    msg.textContent = 'Kata sandi baru minimal 4 karakter.';
+                    return;
+                }
+                if (newPass !== confirm) {
+                    msg.textContent = 'Konfirmasi tidak cocok.';
+                    return;
+                }
+                userData.password = newPass;
+                saveUsers(users);
+                msg.style.color = '#69db7c';
+                msg.textContent = 'Kata sandi berhasil diubah!';
+                setTimeout(() => {
+                    document.getElementById('changePassArea').style.display = 'none';
+                    msg.textContent = '';
+                }, 1500);
+            });
+
+            // ========== KLARIFIKASI ==========
+            document.getElementById('btnUnderstand')?.addEventListener('click', function() {
+                localStorage.setItem('clarified','true');
+                document.getElementById('clarify').style.display = 'none';
+                if (isLoggedIn()) {
+                    document.getElementById('login-screen').style.display = 'none';
+                    document.getElementById('app').style.display = 'block';
+                    showPage('beranda');
+                    renderAkun();
+                } else {
+                    document.getElementById('login-screen').style.display = 'flex';
+                }
+            });
+        };
+    </script>
+</body>
+</html>
